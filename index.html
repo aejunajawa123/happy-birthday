@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #333;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      max-width: 520px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.9rem;
+      color: #e63946;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.95rem;
+      color: #555;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f3f3f3;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .caption {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: #666;
+      margin-bottom: 16px;
+      min-height: 20px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    button {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover { transform: scale(1.03); }
+    .btn-nav { background: #ffe5ec; color: #c9184a; }
+    .btn-music { background: #e63946; color: #fff; }
+    .music-info {
+      font-size: 0.85rem;
+      color: #444;
+      background: #fff0f3;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="judul">Selamat Ulang Tahun!</h1>
+    <p class="subtitle" id="pesan">
+      Semoga panjang umur, sehat selalu, dan semua yang kamu impikan bisa tercapai tahun ini.
+    </p>
+
+    <div class="photo-box">
+      <img id="foto-tampil" src="" alt="Foto Kenangan" />
+    </div>
+    <p class="caption" id="caption-tampil"></p>
+
+    <div class="controls">
+      <button class="btn-nav" onclick="gantiFoto(-1)">⬅ Foto Sebelumnya</button>
+      <button class="btn-music" id="tombol-musik" onclick="toggleMusik()">▶ Putar Musik</button>
+      <button class="btn-nav" onclick="gantiFoto(1)">Foto Berikutnya ➡</button>
+    </div>
+
+    <div class="music-info" id="info-musik">Musik: -</div>
+    <audio id="audio-player" loop></audio>
+  </div>
+
+  <script>
+    // === EDIT BAGIAN INI SESUAI KEBUTUHANMU ===
+    const CONFIG = {
+      judul: "Happy Birthday, Nama Kamu! 🎉",
+      pesan: "Selamat bertambah usia! Terima kasih sudah menjadi bagian cerita terbaik. Semoga hari-harimu selalu penuh kebahagiaan.",
+      namaLagu: "Judul Lagu - Nama Penyanyi",
+      // Bisa diisi nama file lokal (misal: "musik.mp3") atau link URL .mp3 langsung
+      urlMusik: "musik.mp3",
+      // Bisa diisi nama file lokal (misal: "foto1.jpg") atau link URL gambar langsung
+      fotos: [
+        { src: "foto1.jpg", caption: "Kenangan pertama kita ✨" },
+        { src: "foto2.jpg", caption: "Momen seru bareng-bareng 🎂" },
+        { src: "foto3.jpg", caption: "Semoga makin sukses & bahagia selalu 🌸" }
+      ]
+    };
+    // ==========================================
+
+    let indexFoto = 0;
+    let sedangPutar = false;
+
+    const elJudul = document.getElementById("judul");
+    const elPesan = document.getElementById("pesan");
+    const elFoto = document.getElementById("foto-tampil");
+    const elCaption = document.getElementById("caption-tampil");
+    const elInfoMusik = document.getElementById("info-musik");
+    const audio = document.getElementById("audio-player");
+    const btnMusik = document.getElementById("tombol-musik");
+
+    elJudul.textContent = CONFIG.judul;
+    elPesan.textContent = CONFIG.pesan;
+    elInfoMusik.textContent = "Musik: " + CONFIG.namaLagu;
+    audio.src = CONFIG.urlMusik;
+
+    function renderFoto() {
+      if (!CONFIG.fotos.length) return;
+      const item = CONFIG.fotos[indexFoto];
+      elFoto.src = item.src;
+      elCaption.textContent = item.caption || "";
+    }
+
+    function gantiFoto(arah) {
+      if (!CONFIG.fotos.length) return;
+      indexFoto = (indexFoto + arah + CONFIG.fotos.length) % CONFIG.fotos.length;
+      renderFoto();
+    }
+
+    function toggleMusik() {
+      if (!sedangPutar) {
+        audio.play().then(() => {
+          sedangPutar = true;
+          btnMusik.textContent = "⏸ Jeda Musik";
+        }).catch(() => {
+          alert("Musik gagal diputar. Pastikan file/link musik valid dan sudah diklik.");
+        });
+      } else {
+        audio.pause();
+        sedangPutar = false;
+        btnMusik.textContent = "▶ Putar Musik";
+      }
+    }
+
+    renderFoto();
+  </script>
+</body>
+</html>
